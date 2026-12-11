@@ -49,7 +49,7 @@ dotnet build -c Release --nologo
 Start the app through Keploy. (`--disableAutoReplay` is there because you replay the recording yourself in step 4.)
 
 ```powershell
-keploy record -c "dotnet bin\Release\net8.0\Orders.dll" --windows-schannel-capture --disableAutoReplay
+keploy record -c "dotnet bin\Release\net8.0\Orders.dll" --disableAutoReplay
 ```
 
 The first time, Keploy opens your browser to sign in. Once the app says `Now listening on: https://localhost:8443` and `Application started`, place two orders and read one back from a second PowerShell window in the same folder:
