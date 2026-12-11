@@ -10,7 +10,7 @@ You record three requests, then replay them without the exchange-rate API. You n
 > [!NOTE]
 > This walkthrough is for local testing. To record production traffic, use Keploy's [live recording agents](https://keploy.io/docs/traffic-replay/quickstart/kubernetes/) (k8s-proxy), which come with complete orchestration.
 
-The steps are for Windows 10 or 11, in an ordinary PowerShell window.
+The steps are for Windows 10 (version 1809 or later), Windows 11, or Windows Server 2019 or later (64-bit x64), in an ordinary PowerShell window.
 
 ## Before you start
 
@@ -32,7 +32,7 @@ This is the app's own development certificate (no Administrator and no `--trust`
 dotnet dev-certs https -ep orders-dev.pfx -p changeit
 ```
 
-Save its public half too. `curl.exe` and Keploy use it to check that they are talking to your app:
+Export its certificate and key in PEM format too (`orders-dev.pem` and the unencrypted private key `orders-dev.key`, both gitignored). `curl.exe` uses `orders-dev.pem` in step 3 to verify that it is talking to your app:
 
 ```powershell
 dotnet dev-certs https -ep orders-dev.pem --format Pem --no-password
@@ -76,7 +76,7 @@ You'll see each order in the answers, at today's rates:
 🟠 Keploy has captured test cases for the user's application.  {..., "testcase name": "get-orders-by-id-1"}
 ```
 
-Press **Ctrl+C** in the first window to stop recording. You now have:
+Press **Ctrl+C** in the first window to stop recording. Keploy forwards Ctrl+C directly to the app inside its own pseudo console so Kestrel shuts down cleanly. You now have:
 
 ```text
 keploy\test-set-0\
@@ -89,10 +89,10 @@ keploy\test-set-0\
 ## 4. Replay
 
 ```powershell
-keploy test -c "dotnet bin\Release\net8.0\Orders.dll" --delay 10 --app-ca orders-dev.pem
+keploy test -c "dotnet bin\Release\net8.0\Orders.dll" --delay 10
 ```
 
-Keploy starts the app, sends it the recorded requests over HTTPS, and answers its calls to the exchange-rate API from the recording. `--app-ca` names the app's certificate, so that Keploy checks it as `curl.exe` did.
+Keploy starts the app, sends it the recorded requests over HTTPS, and answers its calls to the exchange-rate API from the recording. Because Keploy verifies through Windows that the connection belongs to the app it launched, you don't need `--app-ca` for apps Keploy starts (pass `--app-ca orders-dev.pem` only when replaying against an already-running HTTPS app Keploy didn't start).
 
 ```text
 Testrun passed for testcase with id: "post-orders-1"
