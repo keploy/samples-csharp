@@ -14,7 +14,7 @@ The steps are for Windows 10 or 11, in an ordinary PowerShell window.
 
 ## Before you start
 
-- [Keploy for Windows](https://keploy.io/docs/installation/windows-installation/) (3.13.1 or later)
+- [Keploy for Windows](https://keploy.io/docs/installation/windows-installation/) (3.13.0 or later)
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), with `dotnet` on your `Path`
 
 Then get the app:
