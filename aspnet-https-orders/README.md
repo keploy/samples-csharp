@@ -5,7 +5,7 @@ A small ASP.NET Core 8 app to record and replay on your own machine with [Keploy
 - **Incoming:** it serves HTTPS on `https://localhost:8443`, with a development certificate you make yourself.
 - **Outgoing:** it prices each order with today's exchange rate, which it fetches over HTTPS with .NET's `HttpClient`.
 
-You record three requests, then replay them without the exchange-rate API. You never install or trust a Keploy certificate.
+You record three requests passively (no proxy, no certificate, no CA environment variables), then replay them without the exchange-rate API. You never install or trust a Keploy certificate.
 
 > [!NOTE]
 > This walkthrough is for local testing. To record production traffic, use Keploy's [live recording agents](https://keploy.io/docs/traffic-replay/quickstart/kubernetes/) (k8s-proxy), which come with complete orchestration.
@@ -14,7 +14,7 @@ The steps are for Windows 10 (version 1809 or later), Windows 11, or Windows Ser
 
 ## Before you start
 
-- [Keploy for Windows](https://keploy.io/docs/installation/windows-installation/) (3.13.0 or later)
+- [Keploy for Windows](https://keploy.io/docs/installation/windows-installation/) (3.13.1 or later)
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), with `dotnet` on your `Path`
 
 Then get the app:
@@ -89,7 +89,7 @@ keploy\test-set-0\
 ## 4. Replay
 
 ```powershell
-keploy test -c "dotnet bin\Release\net8.0\Orders.dll" --delay 10
+keploy test -c "dotnet bin\Release\net8.0\Orders.dll"
 ```
 
 Keploy starts the app, sends it the recorded requests over HTTPS, and answers its calls to the exchange-rate API from the recording. Keploy verifies through Windows that the HTTPS connection belongs to the app it launched and trusts its certificate automatically.
