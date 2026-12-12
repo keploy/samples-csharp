@@ -15,6 +15,9 @@ on:
       - '.github/workflows/aspnet-https-orders.yml'
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 concurrency:
   group: aspnet-https-orders-${{ github.ref }}
   cancel-in-progress: true
