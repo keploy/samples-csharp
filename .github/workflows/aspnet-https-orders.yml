@@ -1,0 +1,72 @@
+# aspnet-https-orders sample CI — build + HTTPS smoke test.
+#
+# Scoped with `paths:` to this sample only.
+name: aspnet-https-orders sample
+
+on:
+  pull_request:
+    paths:
+      - 'aspnet-https-orders/**'
+      - '.github/workflows/aspnet-https-orders.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'aspnet-https-orders/**'
+      - '.github/workflows/aspnet-https-orders.yml'
+  workflow_dispatch: {}
+
+concurrency:
+  group: aspnet-https-orders-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    name: build and smoke (.NET 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build sample
+        working-directory: aspnet-https-orders
+        run: dotnet build -c Release --nologo
+
+      - name: Export dev certificate and run HTTPS smoke requests
+        working-directory: aspnet-https-orders
+        run: |
+          set -Eeuo pipefail
+          dotnet dev-certs https -ep orders-dev.pfx -p changeit
+          dotnet dev-certs https -ep orders-dev.pem --format Pem
+          test ! -f orders-dev.key
+
+          dotnet bin/Release/net8.0/Orders.dll > app.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID" 2>/dev/null || true; wait "$APP_PID" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 60); do
+            if grep -q "Application started" app.log; then break; fi
+            sleep 0.5
+          done
+          grep -q "Application started" app.log || { cat app.log; exit 1; }
+
+          c1=$(curl -fsS -o resp1.json -w '%{http_code}' --cacert orders-dev.pem \
+            https://localhost:8443/orders -H "Content-Type: application/json" -d "@requests/keyboard-eur.json")
+          [ "$c1" = "201" ] || { echo "expected 201, got $c1"; cat resp1.json app.log; exit 1; }
+
+          c2=$(curl -fsS -o resp2.json -w '%{http_code}' --cacert orders-dev.pem \
+            https://localhost:8443/orders -H "Content-Type: application/json" -d "@requests/monitor-gbp.json")
+          [ "$c2" = "201" ] || { echo "expected 201, got $c2"; cat resp2.json app.log; exit 1; }
+
+          c3=$(curl -fsS -o resp3.json -w '%{http_code}' --cacert orders-dev.pem \
+            https://localhost:8443/orders/1)
+          [ "$c3" = "200" ] || { echo "expected 200, got $c3"; cat resp3.json app.log; exit 1; }
+
+          c404=$(curl -s -o /dev/null -w '%{http_code}' --cacert orders-dev.pem \
+            https://localhost:8443/orders/99)
+          [ "$c404" = "404" ] || { echo "expected 404, got $c404"; cat app.log; exit 1; }
+          echo "OK — HTTPS POST/GET/404 smoke checks passed."

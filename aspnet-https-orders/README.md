@@ -5,7 +5,7 @@ A small ASP.NET Core 8 app to record and replay on your own machine with [Keploy
 - **Incoming:** it serves HTTPS on `https://localhost:8443`, with a development certificate you make yourself.
 - **Outgoing:** it prices each order with today's exchange rate, which it fetches over HTTPS with .NET's `HttpClient`.
 
-You record three requests passively (no proxy, no certificate, no CA environment variables), then replay them without the exchange-rate API. You never install or trust a Keploy certificate.
+You record three requests passively (no proxy redirection, no certificate added to Windows), then replay them without the exchange-rate API. You never install or trust a Keploy certificate.
 
 > [!NOTE]
 > This walkthrough is for local testing. To record production traffic, use Keploy's [live recording agents](https://keploy.io/docs/traffic-replay/quickstart/kubernetes/) (k8s-proxy), which come with complete orchestration.
@@ -26,16 +26,16 @@ cd samples-csharp\aspnet-https-orders
 
 ## 1. Make the app's certificate
 
-This is the app's own development certificate (no Administrator and no `--trust` needed):
+Export a development certificate for `localhost` (no Administrator and no `--trust` needed):
 
 ```powershell
 dotnet dev-certs https -ep orders-dev.pfx -p changeit
 ```
 
-Export its certificate and key in PEM format too (`orders-dev.pem` and the unencrypted private key `orders-dev.key`, both gitignored). `curl.exe` uses `orders-dev.pem` in step 3 to verify that it is talking to your app:
+Export its public certificate in PEM format (`orders-dev.pem`, gitignored). `curl.exe` uses `orders-dev.pem` in step 3 to verify that it is talking to your app:
 
 ```powershell
-dotnet dev-certs https -ep orders-dev.pem --format Pem --no-password
+dotnet dev-certs https -ep orders-dev.pem --format Pem
 ```
 
 ## 2. Build the app
@@ -121,7 +121,11 @@ Remove-NetFirewallRule -DisplayName "Block the rates API"
 
 ## What's in the app
 
-- `Program.cs` wires Kestrel's HTTPS endpoint (`appsettings.json`) and registers the typed `HttpClient` for `ExchangeRates`.
+- `Program.cs` registers the typed `HttpClient` for `ExchangeRates`, controllers, and `ProblemDetails` (Kestrel reads its HTTPS endpoint from `appsettings.json`).
 - `OrderController.cs` exposes `POST /orders` and `GET /orders/{id}` in memory.
 - `ExchangeRates.cs` fetches `GET /v6/latest/USD` from `https://open.er-api.com` over HTTPS using .NET's `HttpClient`.
 - `requests/` holds the two JSON bodies sent in step 3.
+
+---
+
+Exchange rates: [Rates By Exchange Rate API](https://www.exchangerate-api.com).
