@@ -32,10 +32,11 @@ Export a development certificate for `localhost` (no Administrator and no `--tru
 dotnet dev-certs https -ep orders-dev.pfx -p changeit
 ```
 
-Export its public certificate in PEM format (`orders-dev.pem`, gitignored). `curl.exe` uses `orders-dev.pem` in step 3 to verify that it is talking to your app:
+Export its public certificate from `orders-dev.pfx` in PEM format (`orders-dev.pem`, gitignored). `curl.exe` uses `orders-dev.pem` in step 3 to verify that it is talking to your app:
 
 ```powershell
-dotnet dev-certs https -ep orders-dev.pem --format Pem
+$cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2("$PWD\orders-dev.pfx", "changeit")
+"-----BEGIN CERTIFICATE-----`r`n$([Convert]::ToBase64String($cert.RawData, 'InsertLineBreaks'))`r`n-----END CERTIFICATE-----" | Set-Content -Encoding Ascii orders-dev.pem
 ```
 
 ## 2. Build the app
@@ -52,7 +53,7 @@ Start the app through Keploy. (`--disableAutoReplay` is there because you replay
 keploy record -c "dotnet bin\Release\net8.0\Orders.dll" --disableAutoReplay
 ```
 
-The first time, Keploy opens your browser to sign in. Once the app says `Now listening on: https://localhost:8443` and `Application started`, place two orders and read one back from a second PowerShell window in the same folder:
+The first time, Keploy opens your browser to sign in (in a headless, SSH, or CI shell, use `--manual-login` or `KEPLOY_API_KEY` — see [Windows installation](https://keploy.io/docs/installation/windows-installation/)). Once the app says `Now listening on: https://localhost:8443` and `Application started`, place two orders and read one back from a second PowerShell window in the same folder:
 
 ```powershell
 curl.exe --cacert orders-dev.pem https://localhost:8443/orders -H "Content-Type: application/json" -d "@requests/keyboard-eur.json"
