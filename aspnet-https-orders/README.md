@@ -92,7 +92,7 @@ keploy\test-set-0\
 keploy test -c "dotnet bin\Release\net8.0\Orders.dll" --delay 10
 ```
 
-Keploy starts the app, sends it the recorded requests over HTTPS, and answers its calls to the exchange-rate API from the recording. Because Keploy verifies through Windows that the connection belongs to the app it launched, you don't need `--app-ca` for apps Keploy starts (pass `--app-ca orders-dev.pem` only when replaying against an already-running HTTPS app Keploy didn't start).
+Keploy starts the app, sends it the recorded requests over HTTPS, and answers its calls to the exchange-rate API from the recording. Keploy verifies through Windows that the HTTPS connection belongs to the app it launched and trusts its certificate automatically.
 
 ```text
 Testrun passed for testcase with id: "post-orders-1"
