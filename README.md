@@ -19,6 +19,7 @@ This repo contains the sample for [Keploy's](https://keploy.io)🐰 with C#. Ple
 ## C# Sample Apps with Keploy
 1. [Crud-App](https://github.com/keploy/samples-csharp/tree/main/crud-app)
 2. [CRM leads: ASP.NET Core with a Playwright suite](https://github.com/keploy/samples-csharp/tree/main/crm-playwright)
+3. [Orders: ASP.NET Core HTTPS app calling an HTTPS API](https://github.com/keploy/samples-csharp/tree/main/aspnet-https-orders)
  
 ## Community Support ❤️
 
