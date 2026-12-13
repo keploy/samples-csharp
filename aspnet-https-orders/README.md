@@ -53,7 +53,7 @@ Start the app through Keploy. (`--disableAutoReplay` is there because you replay
 keploy record -c "dotnet bin\Release\net8.0\Orders.dll" --disableAutoReplay
 ```
 
-The first time, Keploy opens your browser to sign in (in a headless, SSH, or CI shell, use `--manual-login` or `KEPLOY_API_KEY` — see [Windows installation](https://keploy.io/docs/installation/windows-installation/)). Once the app says `Now listening on: https://localhost:8443` and `Application started`, place two orders and read one back from a second PowerShell window in the same folder:
+The first time, Keploy opens your browser to sign in (in a headless or SSH shell, use `--manual-login` or `KEPLOY_API_KEY`; in CI, set `KEPLOY_API_KEY` — see [Windows installation](https://keploy.io/docs/installation/windows-installation/)). Once the app says `Now listening on: https://localhost:8443` and `Application started`, place two orders and read one back from a second PowerShell window in the same folder:
 
 ```powershell
 curl.exe --cacert orders-dev.pem https://localhost:8443/orders -H "Content-Type: application/json" -d "@requests/keyboard-eur.json"
